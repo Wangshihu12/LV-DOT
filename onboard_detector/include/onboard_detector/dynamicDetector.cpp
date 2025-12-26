@@ -532,68 +532,69 @@ namespace onboardDetector{
     }
 
     void dynamicDetector::registerPub(){
+        // 创建图像传输对象，用于处理图像相关的发布和订阅
         image_transport::ImageTransport it(this->nh_);
-        // uv detector depth map pub
+        // 创建深度图像可视化发布者，显示检测到的深度图
         this->uvDepthMapPub_ = it.advertise(this->ns_ + "/detected_depth_map", 10);
 
-        // uv detector u depth map pub
+        // 创建u深度图像发布者，展示单维度深度信息
         this->uDepthMapPub_ = it.advertise(this->ns_ + "/detected_u_depth_map", 10);
 
-        // uv detector bird view pub
+        // 创建鸟瞰图发布者，提供深度数据的俯视图表示
         this->uvBirdViewPub_ = it.advertise(this->ns_ + "/u_depth_bird_view", 10);
 
-        // color 2D bounding boxes pub
+        // 创建彩色图像发布者，用于显示检测结果标注的彩色图像
         this->detectedColorImgPub_ = it.advertise(this->ns_ + "/detected_color_image", 10);
 
-        // uv detector bounding box pub
+        // 创建UV检测器边界框发布者，可视化UV检测器输出的3D边界框
         this->uvBBoxesPub_ = this->nh_.advertise<visualization_msgs::MarkerArray>(this->ns_ + "/uv_bboxes", 10);
 
-        // DBSCAN bounding box pub
+        // 创建DBSCAN聚类边界框发布者，展示DBSCAN方法产生的边界框
         this->dbBBoxesPub_ = this->nh_.advertise<visualization_msgs::MarkerArray>(this->ns_ + "/dbscan_bboxes", 10);
 
-        // visual bboxes pub
+        // 创建视觉边界框发布者，展示从视觉数据中获取的边界框
         this->visualBBoxesPub_ = this->nh_.advertise<visualization_msgs::MarkerArray>(this->ns_ + "/visual_bboxes", 10);
 
-        // lidar bbox pub
+        // 创建激光雷达边界框发布者，可视化激光雷达检测到的边界框
         this->lidarBBoxesPub_ = this->nh_.advertise<visualization_msgs::MarkerArray>(this->ns_ + "/lidar_bboxes", 10);
 
-        // filtered bounding box before YOLO pub
+        // 创建YOLO前过滤边界框发布者，显示在YOLO处理前经过过滤的边界框
         this->filteredBBoxesBeforeYoloPub_ = this->nh_.advertise<visualization_msgs::MarkerArray>(this->ns_ + "/filtered_before_yolo_bboxes", 10);
 
-        // filtered bounding box pub
+        // 创建过滤后边界框发布者，展示经过所有过滤步骤后的边界框
         this->filteredBBoxesPub_ = this->nh_.advertise<visualization_msgs::MarkerArray>(this->ns_ + "/filtered_bboxes", 10);
 
-        // tracked bounding box pub
+        // 创建跟踪边界框发布者，显示经过跟踪算法处理的边界框
         this->trackedBBoxesPub_ = this->nh_.advertise<visualization_msgs::MarkerArray>(this->ns_ + "/tracked_bboxes", 10);
 
-        // dynamic bounding box pub
+        // 创建动态物体边界框发布者，可视化被分类为动态的物体边界框
         this->dynamicBBoxesPub_ = this->nh_.advertise<visualization_msgs::MarkerArray>(this->ns_ + "/dynamic_bboxes", 10);
 
-        // filtered depth pointcloud pub
+        // 创建过滤后深度点云发布者，展示过滤处理后的深度相机点云
         this->filteredDepthPointsPub_ = this->nh_.advertise<sensor_msgs::PointCloud2>(this->ns_ + "/filtered_depth_cloud", 10);
 
-        // lidar cluster pub 
+        // 创建激光雷达聚类点云发布者，显示激光雷达数据聚类后的结果
         this->lidarClustersPub_ = this->nh_.advertise<sensor_msgs::PointCloud2>(this->ns_ + "/lidar_clusters", 10);
 
-        // filtered pointcloud pub 
+        // 创建过滤点云发布者，用于可视化经过过滤的点云数据
         this->filteredPointsPub_ = this->nh_.advertise<sensor_msgs::PointCloud2>(this->ns_ + "/filtered_point_cloud", 10);
 
-        // dynamic pointcloud pub
+        // 创建动态点云发布者，显示被检测为动态物体的点云
         this->dynamicPointsPub_ = this->nh_.advertise<sensor_msgs::PointCloud2>(this->ns_ + "/dynamic_point_cloud", 10);
 
-        // raw dynamic pointcloud pub
+        // 创建原始动态点云发布者，可视化未经处理的动态物体点云
         this->rawDynamicPointsPub_ = this->nh_.advertise<sensor_msgs::PointCloud2>(this->ns_ + "/raw_dynamic_point_cloud", 10);
 
-        // downsample points visualization pub
+        // 创建降采样点云发布者，展示经过降采样处理的点云
         this->downSamplePointsPub_ = this->nh_.advertise<sensor_msgs::PointCloud2>(this->ns_ + "/downsampled_point_cloud", 10);
 
-        // raw LiDAR points visualization pub
+        // 创建原始激光雷达点云发布者，用于显示未处理的激光雷达数据
         this->rawLidarPointsPub_ = this->nh_.advertise<sensor_msgs::PointCloud2>(this->ns_ + "/raw_lidar_point_cloud", 10);
 
-        // history trajectory pub
+        // 创建历史轨迹发布者，可视化物体的运动轨迹
         this->historyTrajPub_ = this->nh_.advertise<visualization_msgs::MarkerArray>(this->ns_ + "/history_trajectories", 10);
 
-        // velocity visualization pub
+        // 创建速度可视化发布者，用于展示物体的速度向量
         this->velVisPub_ = this->nh_.advertise<visualization_msgs::MarkerArray>(this->ns_ + "/velocity_visualizaton", 10);
     }   
 
@@ -646,51 +647,69 @@ namespace onboardDetector{
 		this->getDynamicObstacleServer_ = this->nh_.advertiseService("onboard_detector/get_dynamic_obstacles", &dynamicDetector::getDynamicObstacles, this);
     }
 
+    /**
+     * [功能描述]：获取动态障碍物信息。
+     * [参数]：
+     *   - req：请求消息，包含当前机器人位置和请求范围。
+     *   - res：响应消息，包含动态障碍物的位置、速度和尺寸信息。
+     * [返回值]：
+     *   - true：成功获取动态障碍物信息。
+     *   - false：获取动态障碍物信息失败。
+     */
     bool dynamicDetector::getDynamicObstacles(onboard_detector::GetDynamicObstacles::Request& req, 
                                               onboard_detector::GetDynamicObstacles::Response& res) {
-        // Get the current robot position
+        // 从请求中获取当前机器人位置，并转换为Eigen向量
         Eigen::Vector3d currPos = Eigen::Vector3d (req.current_position.x, req.current_position.y, req.current_position.z);
 
-        // Vector to store obstacles along with their distances
+        // 创建一个存储障碍物及其距离的向量，每个元素为(距离,边界框)对
         std::vector<std::pair<double, onboardDetector::box3D>> obstaclesWithDistances;
 
-        // Go through all obstacles and calculate distances
+        // 遍历所有动态障碍物，计算与当前机器人位置的距离
         for (const onboardDetector::box3D& bbox : this->dynamicBBoxes_) {
+            // 提取障碍物位置
             Eigen::Vector3d obsPos(bbox.x, bbox.y, bbox.z);
+            // 计算障碍物与机器人位置的差值向量，并将z分量置为0（忽略高度差异）
             Eigen::Vector3d diff = currPos - obsPos;
             diff(2) = 0.;
+            // 计算平面距离（欧氏范数）
             double distance = diff.norm();
+            // 如果障碍物距离小于请求中指定的范围，则将其加入候选列表
             if (distance <= req.range) {
                 obstaclesWithDistances.push_back(std::make_pair(distance, bbox));
             }
         }
 
-        // Sort obstacles by distance in ascending order
+        // 根据距离对障碍物进行升序排序，使用lambda表达式比较距离
         std::sort(obstaclesWithDistances.begin(), obstaclesWithDistances.end(), 
                 [](const std::pair<double, onboardDetector::box3D>& a, const std::pair<double, onboardDetector::box3D>& b) {
                     return a.first < b.first;
                 });
 
-        // Push sorted obstacles into the response
+        // 将排序后的障碍物信息依次填入响应消息中
         for (const auto& item : obstaclesWithDistances) {
             const onboardDetector::box3D& bbox = item.second;
 
+            // 创建位置、速度、尺寸消息对象
             geometry_msgs::Vector3 pos;
             geometry_msgs::Vector3 vel;
             geometry_msgs::Vector3 size;
 
+            // 填充位置信息（x、y、z）
             pos.x = bbox.x;
             pos.y = bbox.y;
             pos.z = bbox.z;
 
+            // 填充速度信息（Vx、Vy，Vz置为0）
             vel.x = bbox.Vx;
             vel.y = bbox.Vy;
             vel.z = 0.;
 
+            // 填充尺寸信息（x_width、y_width、z_width）
             size.x = bbox.x_width;
             size.y = bbox.y_width;
             size.z = bbox.z_width;
 
+            // 将位置、速度、尺寸依次添加到响应中
             res.position.push_back(pos);
             res.velocity.push_back(vel);
             res.size.push_back(size);
@@ -699,100 +718,144 @@ namespace onboardDetector{
         return true;
     }
 
+    /**
+     * [功能描述]：处理深度图像和位姿消息。
+     * [参数]：
+     *   - img：深度图像消息。
+     *   - pose：位姿消息。
+     * [返回值]：
+     *   - void：无返回值。
+     */
     void dynamicDetector::depthPoseCB(const sensor_msgs::ImageConstPtr& img, const geometry_msgs::PoseStampedConstPtr& pose){
-        // store current depth image
+        // 将ROS图像消息转换为OpenCV图像格式，并存储当前深度图像
         cv_bridge::CvImagePtr imgPtr = cv_bridge::toCvCopy(img, img->encoding);
+        // 如果图像编码为32位浮点型，则将其转换为16位无符号整型，并乘以深度缩放因子
         if (img->encoding == sensor_msgs::image_encodings::TYPE_32FC1){
             (imgPtr->image).convertTo(imgPtr->image, CV_16UC1, this->depthScale_);
         }
+        // 将转换后的图像复制到成员变量中
         imgPtr->image.copyTo(this->depthImage_);
 
-        // store current position and orientation (camera)
+        // 声明相机位姿矩阵（深度相机和彩色相机）
         Eigen::Matrix4d camPoseDepthMatrix, camPoseColorMatrix;
+        // 调用辅助函数，根据位姿消息计算相机位姿矩阵
         this->getCameraPose(pose, camPoseDepthMatrix, camPoseColorMatrix);
 
+        // 从位姿消息中提取机器人位置，并存储到成员变量中
         this->position_(0) = pose->pose.position.x;
         this->position_(1) = pose->pose.position.y;
         this->position_(2) = pose->pose.position.z;
+        // 从位姿消息中提取四元数，并转换为旋转矩阵，存储到成员变量中
         Eigen::Quaterniond quat;
         quat = Eigen::Quaterniond(pose->pose.orientation.w, pose->pose.orientation.x, pose->pose.orientation.y, pose->pose.orientation.z);
         Eigen::Matrix3d rot = quat.toRotationMatrix();
         this->orientation_ = rot;
 
+        // 从深度相机位姿矩阵中提取深度相机的位置（平移部分），并存储到成员变量中
         this->positionDepth_(0) = camPoseDepthMatrix(0, 3);
         this->positionDepth_(1) = camPoseDepthMatrix(1, 3);
         this->positionDepth_(2) = camPoseDepthMatrix(2, 3);
+        // 从深度相机位姿矩阵中提取深度相机的旋转矩阵（左上3×3块），并存储到成员变量中
         this->orientationDepth_ = camPoseDepthMatrix.block<3, 3>(0, 0);
 
+        // 从彩色相机位姿矩阵中提取彩色相机的位置（平移部分），并存储到成员变量中
         this->positionColor_(0) = camPoseColorMatrix(0, 3);
         this->positionColor_(1) = camPoseColorMatrix(1, 3);
         this->positionColor_(2) = camPoseColorMatrix(2, 3);
+        // 从彩色相机位姿矩阵中提取彩色相机的旋转矩阵（左上3×3块），并存储到成员变量中
         this->orientationColor_ = camPoseColorMatrix.block<3, 3>(0, 0);
     }
 
+    /**
+     * [功能描述]：处理深度图像和里程计消息。
+     * [参数]：
+     *   - img：深度图像消息。
+     *   - odom：里程计消息。
+     * [返回值]：
+     *   - void：无返回值。
+     */
     void dynamicDetector::depthOdomCB(const sensor_msgs::ImageConstPtr& img, const nav_msgs::OdometryConstPtr& odom){
-        // store current depth image
+        // 将ROS图像消息转换为OpenCV图像格式，并存储当前深度图像
         cv_bridge::CvImagePtr imgPtr = cv_bridge::toCvCopy(img, img->encoding);
+        // 如果图像编码为32位浮点型，则将其转换为16位无符号整型，并乘以深度缩放因子
         if (img->encoding == sensor_msgs::image_encodings::TYPE_32FC1){
             (imgPtr->image).convertTo(imgPtr->image, CV_16UC1, this->depthScale_);
         }
+        // 将转换后的图像复制到成员变量中
         imgPtr->image.copyTo(this->depthImage_);
 
-        // store current position and orientation (camera)
+        // 声明相机位姿矩阵（深度相机和彩色相机）
         Eigen::Matrix4d camPoseDepthMatrix, camPoseColorMatrix;
+        // 调用辅助函数，根据里程计消息计算相机位姿矩阵
         this->getCameraPose(odom, camPoseDepthMatrix, camPoseColorMatrix);
 
+        // 从里程计消息中提取机器人位置，并存储到成员变量中
         this->position_(0) = odom->pose.pose.position.x;
         this->position_(1) = odom->pose.pose.position.y;
         this->position_(2) = odom->pose.pose.position.z;
+        // 从里程计消息中提取四元数，并转换为旋转矩阵，存储到成员变量中
         Eigen::Quaterniond quat;
         quat = Eigen::Quaterniond(odom->pose.pose.orientation.w, odom->pose.pose.orientation.x, odom->pose.pose.orientation.y, odom->pose.pose.orientation.z);
         Eigen::Matrix3d rot = quat.toRotationMatrix();
         this->orientation_ = rot;
 
+        // 从深度相机位姿矩阵中提取深度相机的位置（平移部分），并存储到成员变量中
         this->positionDepth_(0) = camPoseDepthMatrix(0, 3);
         this->positionDepth_(1) = camPoseDepthMatrix(1, 3);
         this->positionDepth_(2) = camPoseDepthMatrix(2, 3);
         this->orientationDepth_ = camPoseDepthMatrix.block<3, 3>(0, 0);
 
+        // 从彩色相机位姿矩阵中提取彩色相机的位置（平移部分），并存储到成员变量中
         this->positionColor_(0) = camPoseColorMatrix(0, 3);
         this->positionColor_(1) = camPoseColorMatrix(1, 3);
         this->positionColor_(2) = camPoseColorMatrix(2, 3);
+        // 从彩色相机位姿矩阵中提取彩色相机的旋转矩阵（左上3×3块），并存储到成员变量中
         this->orientationColor_ = camPoseColorMatrix.block<3, 3>(0, 0);
     }
 
+    /**
+     * [功能描述]：处理激光雷达点云和位姿消息。
+     * [参数]：
+     *   - cloudMsg：激光雷达点云消息。
+     *   - pose：位姿消息。
+     * [返回值]：
+     *   - void：无返回值。
+     */
     void dynamicDetector::lidarPoseCB(const sensor_msgs::PointCloud2ConstPtr& cloudMsg, const geometry_msgs::PoseStampedConstPtr& pose){
-        // for visualization
+        // 保存最新点云消息，用于可视化
         this->latestCloud_ = cloudMsg;
 
-        // local cloud
+        // 声明临时点云指针，用于存储从ROS消息转换后的点云数据
         pcl::PointCloud<pcl::PointXYZ>::Ptr tempCloud (new pcl::PointCloud<pcl::PointXYZ>());
+        // 将ROS点云消息转换为PCL点云格式
         pcl::fromROSMsg(*cloudMsg, *tempCloud);
 
-        // filter and downsample pointcloud
-        // Create a filtered cloud pointer to store intermediate results
+        // 声明过滤后点云指针，用于存储中间结果
         pcl::PointCloud<pcl::PointXYZ>::Ptr filteredCloud (new pcl::PointCloud<pcl::PointXYZ>());
 
-        // Apply a pass-through filter to limit points to the local sensor range in X, Y, and Z axes
+        // 创建直通滤波器对象，用于限制点云在局部传感器范围内的点
         pcl::PassThrough<pcl::PointXYZ> pass;
 
-        // Filter for X axis
+        // 对X轴进行过滤，仅保留在局部激光雷达X轴范围内的点
         pass.setInputCloud(tempCloud);
         pass.setFilterFieldName("x");
         pass.setFilterLimits(-this->localLidarRange_.x(), this->localLidarRange_.x());
         pass.filter(*filteredCloud);
 
-        // Filter for Y axis
+        // 对Y轴进行过滤，仅保留在局部激光雷达Y轴范围内的点
         pass.setInputCloud(filteredCloud);
         pass.setFilterFieldName("y");
         pass.setFilterLimits(-this->localLidarRange_.y(), this->localLidarRange_.y());
         pass.filter(*filteredCloud);
 
+        // 获取高斯降采样率参数
         int sigma = this->gaussianDownSampleRate_;
 
+        // 声明预变换点云指针，用于存储高斯降采样后的点云
         pcl::PointCloud<pcl::PointXYZ>::Ptr preTransformCloud(new pcl::PointCloud<pcl::PointXYZ>());
         preTransformCloud->reserve(filteredCloud->size());
 
+        // 对每个点进行高斯降采样，根据点到原点的距离计算保留概率
         for (pcl::PointXYZ &pt : filteredCloud->points) {
             double dist = pow(pow(pt.x, 2) + pow(pt.y, 2), 0.5);
             double p = std::exp(-(dist * dist) / (2 * sigma * sigma));
@@ -803,62 +866,71 @@ namespace onboardDetector{
             }
         }
 
-        // transform
+        // 构建激光雷达位姿变换矩阵（旋转矩阵和平移向量）
         Eigen::Affine3d transform = Eigen::Affine3d::Identity();
         transform.linear() = this->orientationLidar_;
         transform.translation() = this->positionLidar_;
 
-        // map cloud
-        // Create an empty point cloud to store the transformed data
+        // 声明变换后点云指针，用于存储变换后的点云数据
         pcl::PointCloud<pcl::PointXYZ>::Ptr transformedCloud (new pcl::PointCloud<pcl::PointXYZ>());
 
-        // Apply the transformation
+        // 应用变换，将点云从激光雷达坐标系变换到地图坐标系
         pcl::transformPointCloud(*preTransformCloud, *transformedCloud, transform);
 
-        // filter roof and ground 
+        // 声明地面和屋顶过滤后点云指针，用于存储过滤后的点云
         pcl::PointCloud<pcl::PointXYZ>::Ptr groundRoofFilterCloud (new pcl::PointCloud<pcl::PointXYZ>());
+        // 对Z轴进行过滤，仅保留在地面高度和屋顶高度之间的点
         pass.setInputCloud(transformedCloud);
         pass.setFilterFieldName("z");
         pass.setFilterLimits(this->groundHeight_, this->roofHeight_);
         pass.filter(*groundRoofFilterCloud);
 
+        // 声明降采样后点云指针，初始指向地面屋顶过滤后的点云
         pcl::PointCloud<pcl::PointXYZ>::Ptr downsampledCloud = groundRoofFilterCloud;
-        // Create the VoxelGrid filter object
+        // 创建体素网格滤波器对象，用于进一步降采样
         pcl::VoxelGrid<pcl::PointXYZ> sor;
-        // sor.setInputCloud(filteredCloud);
+        // 设置输入点云为地面屋顶过滤后的点云
         sor.setInputCloud(groundRoofFilterCloud);
 
-        // Set the leaf size (adjust to control the downsampling)
+        // 设置初始叶子大小（体素边长），控制降采样程度
         sor.setLeafSize(0.1f, 0.1f, 0.1f); // Try different values based on your point cloud density
 
-        // If the downsampled cloud has more than certain points, further increase the leaf size
+        // 如果降采样后点云点数超过阈值，则逐步增大叶子大小，直到点数低于阈值
         while (int(downsampledCloud->size()) > this->downSampleThresh_) {
             double leafSize = sor.getLeafSize().x() * 1.1f; // Increase the leaf size to reduce point count
             sor.setLeafSize(leafSize, leafSize, leafSize);
             sor.filter(*downsampledCloud);
         }
 
+        // 将降采样后的点云赋值给成员变量
         this->lidarCloud_ = downsampledCloud;
+        // 声明输出点云消息，用于发布
         sensor_msgs::PointCloud2 outputCloud;
         pcl::toROSMsg(*this->lidarCloud_, outputCloud); // Convert to ROS message
         outputCloud.header.frame_id = "map";    // Set appropriate frame ID
+        // 发布降采样后的点云
         this->downSamplePointsPub_.publish(outputCloud);
 
-        // store current position and orientation
+        // 声明激光雷达位姿矩阵，用于存储激光雷达的位姿
         Eigen::Matrix4d lidarPoseMatrix;
+        // 调用辅助函数，根据位姿消息计算激光雷达位姿矩阵
         this->getLidarPose(pose, lidarPoseMatrix);
 
+        // 从位姿消息中提取机器人位置，并存储到成员变量中
         this->position_(0) = pose->pose.position.x;
         this->position_(1) = pose->pose.position.y;
         this->position_(2) = pose->pose.position.z;
+        // 从位姿消息中提取四元数，并转换为旋转矩阵，存储到成员变量中
         Eigen::Quaterniond quat;
         quat = Eigen::Quaterniond(pose->pose.orientation.w, pose->pose.orientation.x, pose->pose.orientation.y, pose->pose.orientation.z);
         Eigen::Matrix3d rot = quat.toRotationMatrix();
         this->orientation_ = rot;
 
+        // 从激光雷达位姿矩阵中提取激光雷达的位置（平移部分），并存储到成员变量中
         this->positionLidar_(0) = lidarPoseMatrix(0, 3);
         this->positionLidar_(1) = lidarPoseMatrix(1, 3);
         this->positionLidar_(2) = lidarPoseMatrix(2, 3);
+        // 从激光雷达位姿矩阵中提取激光雷达的旋转矩阵（左上3×3块），并存储到成员变量中
         this->orientationLidar_ = lidarPoseMatrix.block<3, 3>(0, 0);
     }
 
@@ -1207,67 +1279,86 @@ namespace onboardDetector{
 
 
     void dynamicDetector::lidarDetect(){
+        // 如果激光雷达检测器指针为空，则创建新的激光雷达检测器对象，并设置DBSCAN参数
         if (this->lidarDetector_ == NULL){
             this->lidarDetector_.reset(new lidarDetector());
             this->lidarDetector_->setParams(this->lidarDBEpsilon_, this->lidarDBMinPoints_);
         }
 
+        // 如果激光雷达点云数据不为空，则进行检测
         if (this->lidarCloud_ != NULL){
+            // 将当前激光雷达点云数据传入检测器
             this->lidarDetector_->getPointcloud(this->lidarCloud_);
+            // 调用激光雷达检测器的DBSCAN聚类方法，对点云进行聚类
             this->lidarDetector_->lidarDBSCAN();
 
+            // 获取聚类后的原始簇（Cluster）列表
             std::vector<onboardDetector::Cluster> lidarClustersRaw = this->lidarDetector_->getClusters();
+            // 声明过滤后的簇列表，用于存储符合尺寸约束的簇
             std::vector<onboardDetector::Cluster> lidarClustersFiltered;
+            // 获取聚类后生成的原始3D边界框（box3D）列表
             std::vector<onboardDetector::box3D> lidarBBoxesRaw = this->lidarDetector_->getBBoxes();
+            // 声明过滤后的边界框列表，用于存储符合尺寸约束的边界框
             std::vector<onboardDetector::box3D> lidarBBoxesFiltered;
+
+            // 遍历所有原始边界框，过滤掉尺寸过大的边界框
             for (int i=0; i<int(lidarBBoxesRaw.size()); ++i){
                 onboardDetector::box3D lidarBBox = lidarBBoxesRaw[i];
-                // filter out lidar bounding boxes that are too large
+                // 如果边界框在任一维度（x、y、z）上超过最大物体尺寸，则跳过该边界框
                 if(lidarBBox.x_width > this->maxObjectSize_(0) || lidarBBox.y_width > this->maxObjectSize_(1) || lidarBBox.z_width > this->maxObjectSize_(2)){
                     continue;
                 }
+                // 将符合尺寸约束的边界框和对应的簇分别添加到过滤后的列表中
                 lidarBBoxesFiltered.push_back(lidarBBox);
                 lidarClustersFiltered.push_back(lidarClustersRaw[i]);            
             }
+            // 将过滤后的边界框列表和簇列表赋值给成员变量
             this->lidarBBoxes_ = lidarBBoxesFiltered;
             this->lidarClusters_ = lidarClustersFiltered;
         }
     }
 
     void dynamicDetector::filterLVBBoxes(){
+        // 声明临时变量，用于存储过滤后的边界框、点云簇、簇中心、簇标准差
         std::vector<onboardDetector::box3D> filteredBBoxesTemp;
         std::vector<std::vector<Eigen::Vector3d>> filteredPcClustersTemp;
         std::vector<Eigen::Vector3d> filteredPcClusterCentersTemp;
         std::vector<Eigen::Vector3d> filteredPcClusterStdsTemp; 
 
+        // 声明临时变量，用于存储视觉检测（融合UV和DBSCAN）的边界框、点云簇、簇中心、簇标准差
         std::vector<onboardDetector::box3D> visualBBoxesTemp;
         std::vector<std::vector<Eigen::Vector3d>> visualPcClustersTemp;
         std::vector<Eigen::Vector3d> visualPcClusterCentersTemp;
         std::vector<Eigen::Vector3d> visualPcClusterStdsTemp; // store visual output
 
+        // 声明临时变量，用于存储激光雷达检测的边界框、点云簇、簇中心、簇标准差
         std::vector<onboardDetector::box3D> lidarBBoxesTemp;
         std::vector<std::vector<Eigen::Vector3d>> lidarPcClustersTemp;
         std::vector<Eigen::Vector3d> lidarPcClusterCentersTemp;
         std::vector<Eigen::Vector3d> lidarPcClusterStdsTemp; // store lidar output
 
-        // STEP 1: Get visual bboxes by fusing visual bounding boxes
-        // find best IOU match for both uv and dbscan. If they are best for each other, then add to filtered bbox and fuse.
+        // STEP 1: 融合视觉边界框，获取视觉边界框
+        // 遍历UV检测器输出的边界框，寻找与DBSCAN边界框的最佳IOU匹配，若互为最佳匹配且IOU大于阈值，则融合并加入过滤后的边界框
         for (size_t i=0 ; i<this->uvBBoxes_.size(); ++i){
             onboardDetector::box3D uvBBox = this->uvBBoxes_[i];
             double bestIOUForUVBBox, bestIOUForDBBBox;
+
+            // 寻找与当前UV边界框IOU最大的DBSCAN边界框
             int bestMatchForUVBBox = this->getBestOverlapBBox(uvBBox, this->dbBBoxes_, bestIOUForUVBBox);
             if (bestMatchForUVBBox == -1) continue; // no match at all
             onboardDetector::box3D matchedDBBBox = this->dbBBoxes_[bestMatchForUVBBox]; 
             std::vector<Eigen::Vector3d> matchedPcCluster = this->pcClustersVisual_[bestMatchForUVBBox];
             Eigen::Vector3d matchedPcClusterCenter = this->pcClusterCentersVisual_[bestMatchForUVBBox];
             Eigen::Vector3d matchedPcClusterStd = this->pcClusterStdsVisual_[bestMatchForUVBBox];
+
+            // 寻找与当前DBSCAN边界框IOU最大的UV边界框
             int bestMatchForDBBBox = this->getBestOverlapBBox(matchedDBBBox, this->uvBBoxes_, bestIOUForDBBBox);
 
-            // if best match is each other and both the IOU is greater than the threshold
+            // 若互为最佳匹配且IOU均大于阈值，则融合边界框
             if (bestMatchForDBBBox == int(i) and bestIOUForUVBBox > this->boxIOUThresh_ and bestIOUForDBBBox > this->boxIOUThresh_){
                 onboardDetector::box3D bbox;
                 
-                // take concervative strategy
+                // 采用保守策略，取两个边界框在x、y、z三个维度上的最大、最小值，计算融合后的边界框中心及尺寸
                 double xmax = std::max(uvBBox.x+uvBBox.x_width/2, matchedDBBBox.x+matchedDBBBox.x_width/2);
                 double xmin = std::min(uvBBox.x-uvBBox.x_width/2, matchedDBBBox.x-matchedDBBBox.x_width/2);
                 double ymax = std::max(uvBBox.y+uvBBox.y_width/2, matchedDBBBox.y+matchedDBBBox.y_width/2);
@@ -1283,20 +1374,22 @@ namespace onboardDetector{
                 bbox.Vx = 0;
                 bbox.Vy = 0;
 
+                // 将融合后的边界框、点云簇、簇中心、簇标准差依次添加到视觉边界框临时列表中
                 visualBBoxesTemp.push_back(bbox);
                 visualPcClustersTemp.push_back(matchedPcCluster);
                 visualPcClusterCentersTemp.push_back(matchedPcClusterCenter);
                 visualPcClusterStdsTemp.push_back(matchedPcClusterStd);
             }
         }
+        // 将视觉边界框临时列表赋值给成员变量，用于可视化
         this->visualBBoxes_ = visualBBoxesTemp; // for visualization
 
-        // STEP 2: Get lidar bboxes and its corresponding clusters and features
-        // lidar bbox filter
+        // STEP 2: 获取激光雷达边界框及其对应的点云簇、簇中心、簇标准差
+        // 遍历激光雷达边界框，提取对应的点云簇、簇中心、簇标准差，并存储到临时列表中
         for (size_t i = 0; i < this->lidarBBoxes_.size(); ++i) {
             onboardDetector::box3D lidarBBox = this->lidarBBoxes_[i];
             
-            // get corresponding point cloud cluster
+            // 获取对应的点云簇
             onboardDetector::Cluster cluster = this->lidarClusters_[i];
 
             std::vector<Eigen::Vector3d> pcCluster;
@@ -1304,37 +1397,39 @@ namespace onboardDetector{
                 pcCluster.emplace_back(point.x, point.y, point.z);
             }
 
-            // extract the cluster center
+            // 提取簇中心
             Eigen::Vector3d clusterCenter(cluster.centroid[0], cluster.centroid[1], cluster.centroid[2]);
 
-            // compute std
+            // 计算标准差（取特征值的平方根）
             Eigen::Vector3d clusterStd = cluster.eigen_values.cwiseSqrt().cast<double>();
 
+            // 将激光雷达边界框、点云簇、簇中心、簇标准差依次添加到激光雷达边界框临时列表中
             lidarBBoxesTemp.push_back(lidarBBox);
             lidarPcClustersTemp.push_back(pcCluster);
             lidarPcClusterCentersTemp.push_back(clusterCenter);
             lidarPcClusterStdsTemp.push_back(clusterStd);
         }
 
-        // STEP 3: Fuse LiDAR and visual bounding boxes
-        // init processed flags
+        // STEP 3: 融合激光雷达和视觉边界框
+        // 初始化处理标志，用于标记已处理的激光雷达和视觉边界框
         std::vector<bool> processedLidarBBoxes(lidarBBoxesTemp.size(), false);
         std::vector<bool> processedVisualBBoxes(visualBBoxesTemp.size(), false);
         for (size_t i = 0; i < visualBBoxesTemp.size(); ++i) {
-            if (processedVisualBBoxes[i]) continue; // skip processed visual boxes
+            if (processedVisualBBoxes[i]) continue; // 跳过已处理的视觉边界框
             onboardDetector::box3D visualBBox = visualBBoxesTemp[i];
             std::vector<int> overlappingLidarBBoxes;
             std::vector<int> overlappingVisualBBoxes;
 
-            // loop through all LiDAR boxes
+            // 遍历所有激光雷达边界框，寻找与当前视觉边界框重叠的激光雷达边界框
             for (size_t j = 0; j < lidarBBoxesTemp.size(); ++j) {
-                if (processedLidarBBoxes[j]) continue; // skip processed LiDAR boxes
+                if (processedLidarBBoxes[j]) continue; // 跳过已处理的激光雷达边界框
                 onboardDetector::box3D lidarBBox = lidarBBoxesTemp[j];
 
-                // find IOU between the visual bboxes and lidar bboxes
+                // 计算视觉边界框与激光雷达边界框的IOU，若大于阈值，则记录重叠的激光雷达边界框索引
                 double lvIOU = this->calBoxIOU(visualBBox, lidarBBox, true);
                 if (lvIOU > this->boxIOUThresh_){
                     overlappingLidarBBoxes.push_back(j);
+                    // 遍历所有视觉边界框，寻找与当前激光雷达边界框重叠的其他视觉边界框
                     for (size_t k=0; k<visualBBoxesTemp.size(); ++k){
                         if (processedVisualBBoxes[i] or i==k) continue;
                         onboardDetector::box3D visualBBoxPotentialMatch = visualBBoxesTemp[k];
@@ -1346,19 +1441,19 @@ namespace onboardDetector{
                 }
             }
 
-            // **Case 1: no overlapping LiDAR boxes
+            // **Case 1: 无重叠的激光雷达边界框，则保留当前视觉边界框
             if (overlappingLidarBBoxes.empty()) {
                 // no overlapping LiDAR boxes, keep the visual box
                 filteredBBoxesTemp.push_back(visualBBox);
                 filteredPcClustersTemp.push_back(visualPcClustersTemp[i]);
                 filteredPcClusterCentersTemp.push_back(visualPcClusterCentersTemp[i]);
                 filteredPcClusterStdsTemp.push_back(visualPcClusterStdsTemp[i]);
-                processedVisualBBoxes[i] = true; // mark the visual box as processed
-            // **Case 2: multiple bounding boxes have overlapping
+                processedVisualBBoxes[i] = true; // 标记当前视觉边界框为已处理
+            // **Case 2: 多个边界框存在重叠，则融合重叠的边界框
             }else{
                 std::vector<onboardDetector::box3D> overlappingBBoxes {visualBBox};
                 std::vector<Eigen::Vector3d> overlappingPcCluster = visualPcClustersTemp[i];
-                // update size of fused bounding boxes
+                // 更新融合边界框的尺寸，初始为当前视觉边界框的尺寸
                 double xmax = visualBBox.x + visualBBox.x_width / 2;
                 double xmin = visualBBox.x - visualBBox.x_width / 2;
                 double ymax = visualBBox.y + visualBBox.y_width / 2;
@@ -1366,7 +1461,7 @@ namespace onboardDetector{
                 double zmax = visualBBox.z + visualBBox.z_width / 2;
                 double zmin = visualBBox.z - visualBBox.z_width / 2;
 
-                // get all potential bounding boxes that can merge
+                // 遍历所有可融合的激光雷达边界框，更新融合边界框的尺寸，并合并点云簇
                 for (int lidarIdx : overlappingLidarBBoxes){
                     overlappingBBoxes.push_back(lidarBBoxesTemp[lidarIdx]);
                     xmax = std::max(xmax, lidarBBoxesTemp[lidarIdx].x + lidarBBoxesTemp[lidarIdx].x_width / 2);
@@ -1378,8 +1473,9 @@ namespace onboardDetector{
                     for (Eigen::Vector3d lidarPoints : lidarPcClustersTemp[lidarIdx]){
                         overlappingPcCluster.push_back(lidarPoints);
                     }
-                    processedLidarBBoxes[lidarIdx] = true;
+                    processedLidarBBoxes[lidarIdx] = true; // 标记当前激光雷达边界框为已处理
                 }
+                // 遍历所有可融合的其他视觉边界框，更新融合边界框的尺寸，并合并点云簇
                 for (int visualIdx : overlappingVisualBBoxes){
                     overlappingBBoxes.push_back(visualBBoxesTemp[visualIdx]);
                     xmax = std::max(xmax, visualBBoxesTemp[visualIdx].x + visualBBoxesTemp[visualIdx].x_width / 2);
@@ -1391,13 +1487,15 @@ namespace onboardDetector{
                     for (Eigen::Vector3d visualPoints : visualPcClustersTemp[visualIdx]){
                         overlappingPcCluster.push_back(visualPoints);
                     }
-                    processedVisualBBoxes[visualIdx] = true;
+                    processedVisualBBoxes[visualIdx] = true; // 标记当前视觉边界框为已处理
                 }
 
+                // 计算融合后点云簇的中心和标准差
                 std::vector<Eigen::Vector3d>& fusedPcCluster = overlappingPcCluster;
                 Eigen::Vector3d fusedPcClusterCenter, fusedPcClusterStd;
                 this->calcPcFeat(fusedPcCluster, fusedPcClusterCenter, fusedPcClusterStd);
 
+                // 根据融合后的尺寸，创建融合后的边界框
                 onboardDetector::box3D fusedBBox;
                 fusedBBox.x = (xmin + xmax) / 2;
                 fusedBBox.y = (ymin + ymax) / 2;
@@ -1408,54 +1506,58 @@ namespace onboardDetector{
                 fusedBBox.Vx = 0;
                 fusedBBox.Vy = 0;
 
+                // 将融合后的边界框、点云簇、簇中心、簇标准差依次添加到过滤后的边界框临时列表中
                 filteredBBoxesTemp.push_back(fusedBBox);
                 filteredPcClustersTemp.push_back(fusedPcCluster); 
                 filteredPcClusterCentersTemp.push_back(fusedPcClusterCenter);
                 filteredPcClusterStdsTemp.push_back(fusedPcClusterStd);
-                processedVisualBBoxes[i] = true;
+                processedVisualBBoxes[i] = true; // 标记当前视觉边界框为已处理
             }
         }
 
-        // STEP 4: Add rest of LiDAR detection 
+        // STEP 4: 将剩余的未处理激光雷达边界框添加到过滤后的边界框临时列表中
         for (size_t i = 0; i < lidarBBoxesTemp.size(); ++i) {
-            if (processedLidarBBoxes[i]) continue; // skip processed LiDAR boxes
+            if (processedLidarBBoxes[i]) continue; // 跳过已处理的激光雷达边界框
             onboardDetector::box3D lidarBBox = lidarBBoxesTemp[i];
 
-            // put the rest lidar bbox into the filtered bboxes
+            // 将剩余激光雷达边界框及其对应的点云簇、簇中心、簇标准差依次添加到过滤后的边界框临时列表中
             filteredBBoxesTemp.push_back(lidarBBox);
             filteredPcClustersTemp.push_back(lidarPcClustersTemp[i]);
             filteredPcClusterCentersTemp.push_back(lidarPcClusterCentersTemp[i]);
             filteredPcClusterStdsTemp.push_back(lidarPcClusterStdsTemp[i]);
-            processedLidarBBoxes[i] = true;
+            processedLidarBBoxes[i] = true; // 标记当前激光雷达边界框为已处理
         }
+        // 将过滤后的边界框临时列表赋值给成员变量，用于可视化
         this->filteredBBoxesBeforeYolo_ = filteredBBoxesTemp; // for visualization
 
 
-        // STEP 5: If YOLO detection results are available, improve the classification and splitting potential incorrect bboxes
+        // STEP 5: 若YOLO检测结果可用，则利用YOLO结果改进分类，并拆分潜在不正确的边界框
         if (this->yoloDetectionResults_.detections.size() != 0){
+            // 声明一个数组，用于存储每个YOLO检测框对应的最佳3D边界框索引
             std::vector<int> best3DBBoxForYOLO(this->yoloDetectionResults_.detections.size(), -1);
 
-            // Project 2D bbox in color image plane from 3D
+            // 将3D边界框投影到彩色图像平面，生成2D检测框
             vision_msgs::Detection2DArray filteredDetectionResults;
             for (int j=0; j<int(filteredBBoxesTemp.size()); ++j){
                 onboardDetector::box3D bbox = filteredBBoxesTemp[j];
 
-                // 1. transform the bounding boxes into the camera frame
+                // 1. 将边界框从世界坐标系变换到相机坐标系
                 Eigen::Vector3d centerWorld (bbox.x, bbox.y, bbox.z);
                 Eigen::Vector3d sizeWorld (bbox.x_width, bbox.y_width, bbox.z_width);
                 Eigen::Vector3d centerCam, sizeCam;
                 this->transformBBox(centerWorld, sizeWorld, -this->orientationColor_.inverse() * this->positionColor_, this->orientationColor_.inverse(), centerCam, sizeCam);
 
-                // 2. find the top left and bottom right corner 3D position of the transformed bbox
+                // 2. 计算变换后边界框的左上角和右下角3D位置
                 Eigen::Vector3d topleft (centerCam(0)-sizeCam(0)/2, centerCam(1)-sizeCam(1)/2, centerCam(2));
                 Eigen::Vector3d bottomright (centerCam(0)+sizeCam(0)/2, centerCam(1)+sizeCam(1)/2, centerCam(2));
 
-                // 3. project those two points into the camera image plane
+                // 3. 将左上角和右下角投影到相机图像平面，计算对应的像素坐标
                 int tlX = (this->fxC_ * topleft(0) + this->cxC_ * topleft(2)) / topleft(2);
                 int tlY = (this->fyC_ * topleft(1) + this->cyC_ * topleft(2)) / topleft(2);
                 int brX = (this->fxC_ * bottomright(0) + this->cxC_ * bottomright(2)) / bottomright(2);
                 int brY = (this->fyC_ * bottomright(1) + this->cyC_ * bottomright(2)) / bottomright(2);
 
+                // 将投影后的2D检测框添加到过滤后的检测结果中
                 vision_msgs::Detection2D result;
                 result.bbox.center.x = tlX;
                 result.bbox.center.y = tlY;
@@ -1463,6 +1565,7 @@ namespace onboardDetector{
                 result.bbox.size_y = brY - tlY;
                 filteredDetectionResults.detections.push_back(result);
 
+                // 注释掉的可视化代码，用于在彩色图像上绘制投影后的边界框
                 // cv::Rect bboxVis;
                 // bboxVis.x = tlX;
                 // bboxVis.y = tlY;
@@ -1471,12 +1574,14 @@ namespace onboardDetector{
                 // cv::rectangle(this->detectedColorImage_, bboxVis, cv::Scalar(0, 255, 0), 5, 8, 0);
             }
 
+            // 遍历所有YOLO检测框，寻找与投影后2D检测框IOU最大的3D边界框，并记录最佳匹配索引
             for (int i=0; i<int(this->yoloDetectionResults_.detections.size()); ++i){
                 int tlXTarget = int(this->yoloDetectionResults_.detections[i].bbox.center.x);
                 int tlYTarget = int(this->yoloDetectionResults_.detections[i].bbox.center.y);
                 int brXTarget = tlXTarget + int(this->yoloDetectionResults_.detections[i].bbox.size_x);
                 int brYTarget = tlYTarget + int(this->yoloDetectionResults_.detections[i].bbox.size_y);
 
+                // 在彩色图像上绘制YOLO检测框，并标注“dynamic”文本
                 cv::Rect bboxVis;
                 bboxVis.x = tlXTarget;
                 bboxVis.y = tlYTarget;
@@ -1484,34 +1589,35 @@ namespace onboardDetector{
                 bboxVis.width = brXTarget - tlXTarget;
                 cv::rectangle(this->detectedColorImage_, bboxVis, cv::Scalar(255, 0, 0), 5, 8, 0);
 
-                // Define the text to be added
+                // 定义要添加的文本(“dynamic”)
                 std::string text = "dynamic";
 
-                // Define the position for the text (above the bounding box)
+                // 定义文本位置（在边界框上方）
                 int fontFace = cv::FONT_HERSHEY_SIMPLEX;
                 double fontScale = 1.0;
                 int thickness = 2;
                 int baseline;
                 cv::getTextSize(text, fontFace, fontScale, thickness, &baseline);
-                cv::Point textOrg(bboxVis.x, bboxVis.y - 10);  // 10 pixels above the bounding box
+                cv::Point textOrg(bboxVis.x, bboxVis.y - 10);  // 在边界框上方10像素
 
-                // Add the text to the image
+                // 在图像上添加文本
                 cv::putText(this->detectedColorImage_, text, textOrg, fontFace, fontScale, cv::Scalar(255, 0, 0), thickness, 8);
 
                 double bestIOU = 0.0;
                 int bestIdx = -1;
+                // 遍历所有投影后的2D检测框，计算与当前YOLO检测框的IOU，并记录最佳匹配索引
                 for (int j = 0; j < int(filteredBBoxesTemp.size()); ++j) {
                     int tlX = int(filteredDetectionResults.detections[j].bbox.center.x);
                     int tlY = int(filteredDetectionResults.detections[j].bbox.center.y);
                     int brX = tlX + int(filteredDetectionResults.detections[j].bbox.size_x);
                     int brY = tlY + int(filteredDetectionResults.detections[j].bbox.size_y);
 
-                    // check the IOU between yolo and projected bbox
+                    // 计算YOLO检测框与投影后检测框的IOU
                     double xOverlap = double(std::max(0, std::min(brX, brXTarget) - std::max(tlX, tlXTarget)));
                     double yOverlap = double(std::max(0, std::min(brY, brYTarget) - std::max(tlY, tlYTarget)));
                     double intersection = xOverlap * yOverlap;
 
-                    // Calculate union area
+                    // 计算并集面积
                     double areaBox = double((brX - tlX) * (brY - tlY));
                     double areaBoxTarget = double((brXTarget - tlXTarget) * (brYTarget - tlYTarget));
                     double unionArea = areaBox + areaBoxTarget - intersection;
@@ -1523,11 +1629,13 @@ namespace onboardDetector{
                     }
                 }
 
+                // 若存在最佳匹配，则记录对应的3D边界框索引
                 if (bestIOU > 0.0){
                     best3DBBoxForYOLO[i] = bestIdx;
                 }
             }
 
+            // 声明一个映射，用于存储每个3D边界框对应的YOLO检测框索引列表
             std::map<int, std::vector<int>> box3DToYolo;
             for (int i = 0; i < int(best3DBBoxForYOLO.size()); ++i) {
                 int idx3D = best3DBBoxForYOLO[i];
@@ -1536,14 +1644,16 @@ namespace onboardDetector{
                 }
             }
 
+            // 声明新的过滤后边界框、点云簇、簇中心、簇标准差临时列表，用于存储YOLO改进后的结果
             std::vector<onboardDetector::box3D> newFilteredBBoxes;
             std::vector<std::vector<Eigen::Vector3d>> newFilteredPcClusters;
             std::vector<Eigen::Vector3d> newFilteredPcClusterCenters;
             std::vector<Eigen::Vector3d> newFilteredPcClusterStds;
             
+            // 遍历所有过滤后的3D边界框，根据YOLO检测结果进行改进
             for (int idx3D = 0; idx3D < int(filteredBBoxesTemp.size()); ++idx3D) {
                 auto it = box3DToYolo.find(idx3D);
-                // *Case 1: No corresponding yolo box
+                // *Case 1: 无对应的YOLO检测框，则保留当前3D边界框
                 if (it == box3DToYolo.end()) {
                     newFilteredBBoxes.push_back(filteredBBoxesTemp[idx3D]);
                     newFilteredPcClusters.push_back(filteredPcClustersTemp[idx3D]);
@@ -1553,7 +1663,7 @@ namespace onboardDetector{
                 }
 
                 std::vector<int> yoloIndices = it->second;
-                // *Case 2: one yolo box corresponds to one 3D box
+                // *Case 2: 一个YOLO检测框对应一个3D边界框，则将该3D边界框标记为动态物体和人
                 if (yoloIndices.size() == 1) {
                     filteredBBoxesTemp[idx3D].is_dynamic = true;
                     filteredBBoxesTemp[idx3D].is_human = true;
@@ -1561,21 +1671,24 @@ namespace onboardDetector{
                     newFilteredPcClusters.push_back(filteredPcClustersTemp[idx3D]);
                     newFilteredPcClusterCenters.push_back(filteredPcClusterCentersTemp[idx3D]);
                     newFilteredPcClusterStds.push_back(filteredPcClusterStdsTemp[idx3D]);
-                // *Case 3: multiple yolo boxes correspond to one 3D box
+                // *Case 3: 多个YOLO检测框对应一个3D边界框，则根据YOLO检测框拆分点云簇，并生成多个新的3D边界框
                 } else {
                     std::vector<Eigen::Vector3d> cloudCluster = filteredPcClustersTemp[idx3D];
 
-                    // iterate to assign all points
+                    // 迭代为所有点分配归属的YOLO检测框
                     int allowMargin = 0; // pixel 
                     std::vector<int> assignment(cloudCluster.size(), -1);
                     for (size_t i = 0; i < cloudCluster.size(); ++i){
                         Eigen::Vector3d ptWorld = cloudCluster[i];
+                        // 将点从世界坐标系变换到相机坐标系
                         Eigen::Vector3d ptCam = this->orientationColor_.inverse() * (ptWorld - this->positionColor_);
 
+                        // 将点投影到相机图像平面，计算对应的像素坐标
                         int u = (this->fxC_ * ptCam(0) + this->cxC_ * ptCam(2)) / ptCam(2);
                         int v = (this->fyC_ * ptCam(1) + this->cyC_ * ptCam(2)) / ptCam(2);
 
                         int closestDist = std::numeric_limits<int>::max();
+                        // 遍历所有对应的YOLO检测框，计算当前点到各YOLO检测框的距离，并分配归属
                         for (int yidx : yoloIndices){
                             int XTarget = int(this->yoloDetectionResults_.detections[yidx].bbox.center.x);
                             int YTarget = int(this->yoloDetectionResults_.detections[yidx].bbox.center.y);
@@ -1586,28 +1699,30 @@ namespace onboardDetector{
                             int yMin = YTarget;
                             int yMax = YTarget + YTargetWid;
 
+                            // 若点位于YOLO检测框内（允许一定边界margin），则计算点到检测框的水平距离
                             if (u >= xMin-allowMargin && u <= xMax+allowMargin && v >= yMin-allowMargin && v <= yMax+allowMargin) {
-                                // Horizontal signed distance
+                                // 计算水平方向的有符号距离
                                 int horizontalDistance = 0;
                                 if (u < xMin) {
-                                    horizontalDistance = xMin - u; // Outside on the left
+                                    horizontalDistance = xMin - u; // 在左侧外部
                                 } else if (u > xMax) {
-                                    horizontalDistance = u - xMax; // Outside on the right
+                                    horizontalDistance = u - xMax; // 在右侧外部
                                 } else {
-                                    horizontalDistance = std::max(xMin - u, u - xMax); // Inside horizontally
+                                    horizontalDistance = std::max(xMin - u, u - xMax); // 在内部水平方向
                                 }
 
-                                // Compute signed distance to the closest edge
+                                // 计算到最近边缘的有符号距离
                                 int signedDistance;
                                 if (u < xMin || u > xMax || v < yMin || v > yMax) {
-                                    // Outside: Take the larger of horizontal or vertical distance
+                                    // 外部：取水平或垂直距离中的较大者
                                     signedDistance = horizontalDistance;
                                 } else {
-                                    // Inside: Take the negative of the minimum distance to any edge
+                                    // 内部：取到任意边缘的最小距离的负值
                                     signedDistance = horizontalDistance;
                                 }
           
                                 int distance = signedDistance;
+                                // 若当前距离小于已记录的最小距离，则更新归属
                                 if (distance < closestDist){
                                     assignment[i] = yidx;
                                     closestDist = distance;
@@ -1616,6 +1731,7 @@ namespace onboardDetector{
                         }
                     }
 
+                    // 根据分配结果，将点云簇拆分为多个子簇，并生成对应的新3D边界框
                     std::vector<bool> flag(cloudCluster.size(), false);
                     for (int yidx : yoloIndices){
                         std::vector<Eigen::Vector3d> subCloud;
@@ -1626,14 +1742,16 @@ namespace onboardDetector{
 
                             if (assignment[i] == yidx){
                                 subCloud.push_back(cloudCluster[i]);
-                                flag[i] = true;
+                                flag[i] = true; // 标记该点已分配
                             }
                         }
+                        // 若子簇非空，则计算子簇的中心、标准差，并生成新的3D边界框
                         if (subCloud.size() != 0){
                             onboardDetector::box3D newBox;
                             Eigen::Vector3d center, stddev;
                             center = computeCenter(subCloud);
 
+                            // 计算子簇在x、y、z三个维度上的最大、最小值
                             double xMin = std::numeric_limits<double>::max(), xMax = std::numeric_limits<double>::lowest();
                             double yMin = std::numeric_limits<double>::max(), yMax = std::numeric_limits<double>::lowest();
                             double zMin = std::numeric_limits<double>::max(), zMax = std::numeric_limits<double>::lowest();
@@ -1646,20 +1764,23 @@ namespace onboardDetector{
                                 zMin = std::min(zMin, pt.z());
                                 zMax = std::max(zMax, pt.z());
                             }
-                            // create a new bounding box
+                            // 根据最大、最小值，创建新的3D边界框
                             newBox.x = (xMin + xMax) / 2.;
                             newBox.y = (yMin + yMax) / 2.;
                             newBox.z = (zMin + zMax) / 2.;
                             newBox.x_width = xMax - xMin;
                             newBox.y_width = yMax - yMin;
                             newBox.z_width = zMax - zMin;
+                            // 若边界框任一维度尺寸小于等于0，则跳过
                             if (newBox.x_width <= 0 or newBox.y_width <= 0 or newBox.x_width <= 0){
                                 continue;
                             }
 
+                            // 将新边界框标记为动态物体和人
                             newBox.is_dynamic = true;
                             newBox.is_human = true;
 
+                            // 计算子簇的标准差，并将新边界框、子簇、簇中心、簇标准差依次添加到新的过滤后边界框临时列表中
                             stddev = computeStd(subCloud, center);
                             newFilteredBBoxes.push_back(newBox);
                             newFilteredPcClusters.push_back(subCloud);
@@ -1669,11 +1790,13 @@ namespace onboardDetector{
                     }
                 }
             }
+            // 将YOLO改进后的新过滤后边界框、点云簇、簇中心、簇标准差临时列表赋值给过滤后边界框临时列表
             filteredBBoxesTemp = newFilteredBBoxes;
             filteredPcClustersTemp = newFilteredPcClusters;
             filteredPcClusterCentersTemp = newFilteredPcClusterCenters;
             filteredPcClusterStdsTemp = newFilteredPcClusterStds;
         }
+        // 将过滤后的边界框、点云簇、簇中心、簇标准差临时列表赋值给成员变量
         this->filteredBBoxes_ = filteredBBoxesTemp;
         this->filteredPcClusters_ = filteredPcClustersTemp;
         this->filteredPcClusterCenters_ = filteredPcClusterCentersTemp;
@@ -1681,9 +1804,13 @@ namespace onboardDetector{
     }
 
     void dynamicDetector::transformUVBBoxes(std::vector<onboardDetector::box3D>& bboxes){
+        // 清空传入的边界框列表，用于存储变换后的边界框
         bboxes.clear();
+        // 遍历UV检测器输出的所有3D边界框，进行坐标变换
         for(size_t i = 0; i < this->uvDetector_->box3Ds.size(); ++i){
+            // 声明临时边界框对象，用于存储变换后的边界框
             onboardDetector::box3D bbox;
+            // 从UV检测器输出中提取当前边界框的中心坐标及尺寸
             double x = this->uvDetector_->box3Ds[i].x; 
             double y = this->uvDetector_->box3Ds[i].y;
             double z = this->uvDetector_->box3Ds[i].z;
@@ -1691,57 +1818,80 @@ namespace onboardDetector{
             double yWidth = this->uvDetector_->box3Ds[i].y_width;
             double zWidth = this->uvDetector_->box3Ds[i].z_width;
 
+            // 将中心坐标及尺寸封装为Eigen向量，便于后续变换
             Eigen::Vector3d center (x, y, z);
             Eigen::Vector3d size (xWidth, yWidth, zWidth);
+            // 声明变换后的中心坐标及尺寸向量
             Eigen::Vector3d newCenter, newSize;
 
+            // 调用辅助函数，将边界框从相机坐标系变换到地图坐标系
+            // 传入当前深度相机的位置及旋转矩阵，计算变换后的中心坐标及尺寸
             this->transformBBox(center, size, this->positionDepth_, this->orientationDepth_, newCenter, newSize);
 
-            // assign values to bounding boxes in the map frame
+            // 将变换后的中心坐标及尺寸赋值给临时边界框对象
             bbox.x = newCenter(0);
             bbox.y = newCenter(1);
             bbox.z = newCenter(2);
             bbox.x_width = newSize(0);
             bbox.y_width = newSize(1);
             bbox.z_width = newSize(2);
+            // 将变换后的边界框添加到传入的边界框列表中
             bboxes.push_back(bbox);            
         }        
     }
 
     void dynamicDetector::projectDepthImage(){
+        // 重置投影点计数，用于记录当前帧投影后的点云数量
         this->projPointsNum_ = 0;
 
+        // 获取深度图像的宽、高
         int cols = this->depthImage_.cols;
         int rows = this->depthImage_.rows;
+        // 声明行指针，用于遍历深度图像
         uint16_t* rowPtr;
 
+        // 声明相机坐标系及地图坐标系下的点向量，用于存储投影后的点
         Eigen::Vector3d currPointCam, currPointMap;
+        // 声明深度值变量，用于存储当前像素的深度
         double depth;
+        // 计算深度缩放因子的倒数，用于将深度图像像素值转换为实际深度（单位：米）
         const double inv_factor = 1.0 / this->depthScale_;
+        // 计算相机内参fx、fy的倒数，用于将像素坐标转换为归一化坐标
         const double inv_fx = 1.0 / this->fx_;
         const double inv_fy = 1.0 / this->fy_;
 
-        // iterate through each pixel in the depth image
+        // 遍历深度图像中的每个像素（行）
         for (int v=this->depthFilterMargin_; v<rows-this->depthFilterMargin_; v=v+this->skipPixel_){ // row
+            // 获取当前行的指针，并跳过左侧滤波边界
             rowPtr = this->depthImage_.ptr<uint16_t>(v) + this->depthFilterMargin_;
+            // 遍历深度图像中的每个像素（列）
             for (int u=this->depthFilterMargin_; u<cols-this->depthFilterMargin_; u=u+this->skipPixel_){ // column
+                // 将当前像素值乘以深度缩放因子的倒数，得到实际深度（单位：米）
                 depth = (*rowPtr) * inv_factor;
                 
+                // 若当前像素值为0（无效深度），则将其深度设为射线投射最大长度+0.1，表示无穷远
                 if (*rowPtr == 0) {
                     depth = this->raycastMaxLength_ + 0.1;
+                // 若当前深度小于最小深度阈值，则跳过该像素
                 } else if (depth < this->depthMinValue_) {
                     continue;
+                // 若当前深度大于最大深度阈值，则将其深度设为射线投射最大长度+0.1，表示无穷远
                 } else if (depth > this->depthMaxValue_) {
                     depth = this->raycastMaxLength_ + 0.1;
                 }
+                // 行指针跳过skipPixel_个像素，用于降采样
                 rowPtr =  rowPtr + this->skipPixel_;
 
-                // get 3D point in camera frame
+                // 根据相机内参及深度，将当前像素坐标(u,v)转换为相机坐标系下的3D点坐标
+                // 公式：X = (u - cx) * depth / fx, Y = (v - cy) * depth / fy, Z = depth
                 currPointCam(0) = (u - this->cx_) * depth * inv_fx;
                 currPointCam(1) = (v - this->cy_) * depth * inv_fy;
                 currPointCam(2) = depth;
+                // 将相机坐标系下的点坐标变换到地图坐标系
+                // 公式：P_map = R * P_cam + t，其中R为相机旋转矩阵，t为相机平移向量
                 currPointMap = this->orientationDepth_ * currPointCam + this->positionDepth_; // transform to map coordinate
 
+                // 将变换后的点坐标及深度依次存储到成员变量中，并更新投影点计数
                 this->projPoints_[this->projPointsNum_] = currPointMap;
                 this->pointsDepth_[this->projPointsNum_] = depth;
                 this->projPointsNum_ = this->projPointsNum_ + 1;
